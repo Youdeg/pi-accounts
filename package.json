@@ -1,0 +1,27 @@
+{
+  "name": "pi-accounts",
+  "version": "0.1.0",
+  "description": "Pi extension: keep several logins (OAuth seats, API keys) per provider and switch between them instantly, with optional auto-switch on usage limits",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["pi-package", "pi", "pi-extension", "accounts", "oauth", "rate-limit"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Youdeg/pi-accounts.git"
+  },
+  "homepage": "https://github.com/Youdeg/pi-accounts#readme",
+  "files": ["src", "README.md", "LICENSE", "CHANGELOG.md"],
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  },
+  "pi": {
+    "extensions": ["./src/index.ts"]
+  },
+  "dependencies": {
+    "proper-lockfile": "^4.1.2"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  }
+}

@@ -29,7 +29,13 @@ Then restart Pi or run `/reload`.
    /account use seat-2
    ```
 
-The active account is shown in the footer, e.g. `acct: seat-1 [2]`.
+The active account is shown in the footer, right next to the provider and model (same gray as the rest):
+
+```
+↑12k ↓3k $0.42 (sub) 12%/200k                    (anthropic, seat-1) claude-opus-4-5 • high
+```
+
+(If Pi only shows the model, it becomes `(seat-1) claude-opus-4-5`.) Set `"statusPlacement": "statusLine"` to show it in the extension status line instead, or `"showStatus": false` to hide it.
 
 Switching is **global**. It writes the chosen credential into `~/.pi/agent/auth.json`, and every running Pi uses it from the next request on.
 
@@ -89,6 +95,7 @@ The config lives in `~/.pi/agent/pi-accounts/config.json`. It is created on firs
 {
   "onLogin": "ask",            // ask | add | replace | ignore
   "showStatus": true,
+  "statusPlacement": "model",  // model | statusLine
   "autoSwitch": {
     "enabled": true,
     "resume": true,
@@ -123,6 +130,7 @@ In `from` / `to`, an entry is an account name or id, or `"*"` for all accounts. 
 
 - **Using the same seat outside Pi.** If you also use a saved OAuth account in another tool, such as Claude Code or the Codex CLI, that tool can rotate the refresh token. The copy stored here then stops working. Fix it with `/login` into that account: pi-accounts recognizes it and updates the saved copy.
 - **Pi without the extension.** Writes to `auth.json` use the same `proper-lockfile` lock as Pi. A token refresh made by a Pi that does not have this extension loaded is picked up the next time pi-accounts starts.
+- **Footer label.** Pi has no API for adding text to the model part of the footer, so pi-accounts wraps the built-in footer's render. If a Pi update changes the footer layout, the label simply disappears (switch to `statusLine`). Custom footers from other extensions are not modified.
 - **Status code detection.** Some providers do not report the HTTP status to extensions. For them, auto-switch reacts to the error message instead (`errorPatterns`).
 
 ## Development

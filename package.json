@@ -1,6 +1,6 @@
 {
   "name": "pi-accounts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pi extension: keep several logins (OAuth seats, API keys) per provider and switch between them instantly, with optional auto-switch on usage limits",
   "type": "module",
   "license": "MIT",

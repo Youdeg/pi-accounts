@@ -33,8 +33,10 @@ export interface AutoSwitchConfig {
 export interface Config {
 	/** What to do when a /login produces an account that is not saved yet. */
 	onLogin: OnLogin;
-	/** Show the active account in the footer status line. */
+	/** Show the active account in the footer. */
 	showStatus: boolean;
+	/** "model": next to the provider/model in the footer, e.g. "(anthropic, seat-a) claude-opus-4-5"; "statusLine": extension status line. */
+	statusPlacement: "model" | "statusLine";
 	autoSwitch: AutoSwitchConfig;
 }
 
@@ -52,6 +54,7 @@ export function defaultConfig(): Config {
 	return {
 		onLogin: "ask",
 		showStatus: true,
+		statusPlacement: "model",
 		autoSwitch: {
 			enabled: false,
 			resume: true,
@@ -74,6 +77,7 @@ export function normalizeConfig(raw: any): Config {
 	return {
 		onLogin,
 		showStatus: typeof raw?.showStatus === "boolean" ? raw.showStatus : d.showStatus,
+		statusPlacement: raw?.statusPlacement === "statusLine" ? "statusLine" : d.statusPlacement,
 		autoSwitch: {
 			enabled: typeof a.enabled === "boolean" ? a.enabled : d.autoSwitch.enabled,
 			resume: typeof a.resume === "boolean" ? a.resume : d.autoSwitch.resume,

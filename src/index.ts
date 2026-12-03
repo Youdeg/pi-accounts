@@ -12,6 +12,7 @@ import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import { classifyChange, looksLikeRefresh } from "./classify.ts";
 import { defaultConfig, normalizeConfig, type AutoSwitchRule, type Config } from "./config.ts";
 import { credentialHash, modifyJson, readJson, readJsonStrict, type AuthData, type Credential } from "./files.ts";
+import { installFooterLabel, uninstallFooterLabel } from "./footer.ts";
 import { identify, type Identity } from "./identity.ts";
 import {
 	formatDuration,
@@ -157,20 +158,31 @@ export default function piAccounts(pi: ExtensionAPI) {
 
 	// ---------------------------------------------------------------- status line
 
+	/** provider -> label shown in the footer (read on every footer render, so kept in memory). */
+	const footerLabels = new Map<string, string>();
+
 	function refreshStatus(ctx?: ExtensionContext) {
 		const c = ctx ?? ctxRef;
 		if (!c?.hasUI) return;
 		try {
 			const config = loadConfig();
-			const provider = currentProvider(c);
 			const store = readStore();
-			if (!config.showStatus || !provider || providerAccounts(store, provider).length === 0) {
+			footerLabels.clear();
+			if (config.showStatus) {
+				for (const provider of new Set(store.accounts.map((a) => a.provider))) {
+					const active = activeAccount(store, provider);
+					footerLabels.set(provider, active ? active.label : "unsaved");
+				}
+			}
+			const provider = currentProvider(c);
+			const label = provider ? footerLabels.get(provider) : undefined;
+			const inFooter = config.statusPlacement === "model" && installFooterLabel((p) => footerLabels.get(p));
+			if (!label || inFooter) {
+				// setStatus also triggers a re-render of the footer with the new label.
 				c.ui.setStatus(STATUS_KEY, undefined);
 				return;
 			}
-			const active = activeAccount(store, provider);
-			const count = providerAccounts(store, provider).length;
-			c.ui.setStatus(STATUS_KEY, `acct: ${active ? active.label : "(unsaved)"}${count > 1 ? ` [${count}]` : ""}`);
+			c.ui.setStatus(STATUS_KEY, c.ui.theme.fg("dim", `acct: ${label}`));
 		} catch {
 			// ignore
 		}
@@ -502,6 +514,7 @@ export default function piAccounts(pi: ExtensionAPI) {
 
 	pi.on("session_shutdown", async () => {
 		stopWatching();
+		uninstallFooterLabel();
 		await queue.catch(() => undefined);
 	});
 
